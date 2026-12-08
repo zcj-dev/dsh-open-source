@@ -1,0 +1,40 @@
+{
+  "name": "DSH 自动化工作流示例",
+  "steps": [
+    {
+      "type": "health",
+      "name": "检查本地模型 API 健康",
+      "output": "health"
+    },
+    {
+      "type": "chat",
+      "name": "AI 分析贵州茅台投资价值",
+      "message": "请简要分析贵州茅台（sh600519）的投资价值，不超过 200 字。",
+      "model": "kilo-auto/free",
+      "max_tokens": 300,
+      "temperature": 0.5,
+      "output": "ai_analysis"
+    },
+    {
+      "type": "backtest",
+      "name": "贵州茅台 SMA 回测",
+      "engine": "basic",
+      "symbols": ["sh600519"],
+      "start_date": "2022-01-01",
+      "end_date": "2026-11-18",
+      "initial_capital": 1000000,
+      "benchmark": "sh000300",
+      "slippage_bps": 5,
+      "strategy": {
+        "name": "SMA_CROSS",
+        "params": { "fast": 5, "slow": 20 }
+      },
+      "output": "backtest"
+    },
+    {
+      "type": "log",
+      "name": "工作流结束",
+      "message": "所有步骤执行完毕，结果已落盘。"
+    }
+  ]
+}

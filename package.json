@@ -1,0 +1,26 @@
+{
+  "name": "dsh-open-source",
+  "version": "1.0.0",
+  "description": "DSH（DeepSeek Harness）本地模型 API、自动化工作流引擎与 MCP Server 开源项目。基于 Node.js，零新增依赖，可直接运行。",
+  "main": "api/server.js",
+  "bin": {
+    "dsh-api": "api/server.js",
+    "dsh-workflow": "workflows/engine.js",
+    "dsh-mcp": "mcp/mcp-server.js"
+  },
+  "scripts": {
+    "start": "node api/server.js",
+    "workflow": "node workflows/engine.js",
+    "mcp": "node mcp/mcp-server.js"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "local-ai",
+    "mcp",
+    "workflow",
+    "automation"
+  ],
+  "author": "zcj-dev",
+  "license": "MIT"
+}

@@ -22,4 +22,4 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - name: Run unit tests
-        run: node --test "tests/*.test.js"
+        run: node --test tests/engine.test.js tests/mcp.test.js

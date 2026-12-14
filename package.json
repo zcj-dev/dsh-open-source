@@ -12,7 +12,7 @@
     "start": "node api/server.js",
     "workflow": "node workflows/engine.js",
     "mcp": "node mcp/mcp-server.js",
-    "test": "node --test \"tests/*.test.js\""
+    "test": "node --test tests/engine.test.js tests/mcp.test.js"
   },
   "keywords": [
     "dsh",

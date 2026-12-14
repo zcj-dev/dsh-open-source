@@ -101,7 +101,7 @@ touching the HTTP layer every time a workflow step is added.
 ## Tests
 
 ```bash
-npm test          # node --test "tests/*.test.js"
+npm test          # node --test tests/engine.test.js tests/mcp.test.js
 ```
 
 No network and no credentials needed — `tests/engine.test.js` spins up a local mock gateway, so the

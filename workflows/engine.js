@@ -150,16 +150,20 @@ async function runWorkflow(wfPath) {
   return runResult;
 }
 
-// ---------- CLI 入口 ----------
+// ---------- CLI 入口（require 时只导出，不执行） ----------
 
-const wfFile = process.argv[2];
-if (!wfFile) {
-  console.log('用法: node workflows/engine.js <workflow-file.json>');
-  console.log('示例: node workflows/engine.js workflows/example-workflow.json');
-  process.exit(1);
+if (require.main === module) {
+  const wfFile = process.argv[2];
+  if (!wfFile) {
+    console.log('用法: node workflows/engine.js <workflow-file.json>');
+    console.log('示例: node workflows/engine.js workflows/example-workflow.json');
+    process.exit(1);
+  }
+
+  runWorkflow(path.resolve(wfFile)).catch(e => {
+    console.error('工作流执行异常:', e);
+    process.exit(1);
+  });
 }
 
-runWorkflow(path.resolve(wfFile)).catch(e => {
-  console.error('工作流执行异常:', e);
-  process.exit(1);
-});
+module.exports = { execStep, runWorkflow, request, RUNS_DIR };

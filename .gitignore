@@ -1,0 +1,13 @@
+# workflow run output
+workflows/runs/
+
+# local env (real values never belong in the repo)
+.env
+.env.local
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

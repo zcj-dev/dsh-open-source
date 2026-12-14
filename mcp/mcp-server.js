@@ -113,7 +113,7 @@ async function tool_filesystem_list(args) {
 async function tool_shell_exec(args) {
   const { command, cwd, timeout = 30000 } = args;
   if (!command) throw new Error('command 参数必需');
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     exec(command, { cwd, timeout, maxBuffer: 10 * 1024 * 1024 }, (err, stdout, stderr) => {
       if (err) {
         resolve({ code: err.code, stdout: stdout || '', stderr: stderr || '', error: err.message });
@@ -176,57 +176,65 @@ function makeError(id, code, message, data) {
   return { jsonrpc: '2.0', id, error: { code, message, data } };
 }
 
-const rl = readline.createInterface({
-  input: process.stdin,
-  output: process.stdout,
-  terminal: false
-});
-
-rl.on('line', (line) => {
-  const trimmed = line.trim();
-  if (!trimmed) return;
-
-  let msg;
-  try { msg = JSON.parse(trimmed); } catch (e) {
-    send(makeError(null, -32700, 'Parse error'));
-    return;
-  }
-
-  const { jsonrpc, id, method, params } = msg;
+// 纯函数：给定一条请求消息，返回要发送的响应（或 null 表示无需响应）
+function dispatch(msg) {
+  const { id, method, params } = msg;
 
   if (method === 'initialize') {
-    send(makeResponse(id, {
+    return makeResponse(id, {
       capabilities: { tools: {} },
       serverInfo: { name: 'dsh-local-mcp', version: '1.0.0' }
-    }));
-    return;
+    });
   }
 
   if (method === 'tools/list') {
-    send(makeResponse(id, { tools: toolList }));
-    return;
+    return makeResponse(id, { tools: toolList });
   }
 
   if (method === 'tools/call') {
     const { name, arguments: args } = params || {};
     const handler = toolHandlers[name];
     if (!handler) {
-      send(makeError(id, -32601, `未知工具: ${name}`));
-      return;
+      return makeError(id, -32601, `未知工具: ${name}`);
     }
-    handler(args || {}).then(result => {
-      send(makeResponse(id, { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] }));
-    }).catch(e => {
-      send(makeError(id, -32603, e.message));
-    });
-    return;
+    // 返回 Promise<response>
+    return handler(args || {}).then(result =>
+      makeResponse(id, { content: [{ type: 'text', text: JSON.stringify(result, null, 2) }] })
+    ).catch(e => makeError(id, -32603, e.message));
   }
 
-  send(makeResponse(id, {}));
-});
+  return makeResponse(id, {});
+}
 
-rl.on('close', () => {
-  process.exit(0);
-});
+function handleLine(line, write) {
+  const trimmed = line.trim();
+  if (!trimmed) return;
+  let msg;
+  try {
+    msg = JSON.parse(trimmed);
+  } catch (e) {
+    write(makeError(null, -32700, 'Parse error'));
+    return;
+  }
+  const out = dispatch(msg);
+  if (out && typeof out.then === 'function') {
+    out.then(write);
+  } else if (out) {
+    write(out);
+  }
+}
 
-process.stderr.write('dsh-local-mcp 启动，监听 stdio\n');
+// ---------- CLI 入口 ----------
+
+if (require.main === module) {
+  const rl = readline.createInterface({
+    input: process.stdin,
+    output: process.stdout,
+    terminal: false
+  });
+  rl.on('line', (line) => handleLine(line, send));
+  rl.on('close', () => process.exit(0));
+  process.stderr.write('dsh-local-mcp 启动，监听 stdio\n');
+}
+
+module.exports = { dispatch, handleLine, toolHandlers, toolList };

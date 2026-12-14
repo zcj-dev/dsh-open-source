@@ -4,6 +4,8 @@
 > zero-dependency Node package.
 
 ![node](https://img.shields.io/badge/node-18%2B-brightgreen?style=flat-square)
+![ci](https://github.com/zcj-dev/dsh-open-source/actions/workflows/ci.yml/badge.svg)
+![secret-scan](https://github.com/zcj-dev/dsh-open-source/actions/workflows/secret-scan.yml/badge.svg)
 ![deps](https://img.shields.io/badge/dependencies-zero-blue?style=flat-square)
 ![license](https://img.shields.io/badge/license-MIT-green?style=flat-square)
 
@@ -95,6 +97,17 @@ touching the HTTP layer every time a workflow step is added.
 - `.env.example` contains placeholders only. The real `.env` is gitignored.
 - The web token rotates on every DSH restart — read it from the launcher log, do not hardcode it.
 - The MCP server exposes `shell.exec`. Bind it to stdio only; never expose it over a network socket.
+
+## Tests
+
+```bash
+npm test          # node --test "tests/*.test.js"
+```
+
+No network and no credentials needed — `tests/engine.test.js` spins up a local mock gateway, so the
+whole suite runs offline. Covers step dispatch (`log` / `delay` / `health` / `chat`), unknown-step
+failure, workflow stop-vs-continue semantics, and the MCP protocol surface (`initialize`,
+`tools/list`, `tools/call`, argument validation, JSON parse errors).
 
 ## License
 

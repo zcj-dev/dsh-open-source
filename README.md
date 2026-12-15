@@ -3,6 +3,7 @@
 > A local OpenAI-compatible model API, a JSON workflow engine and a stdio MCP server — in one
 > zero-dependency Node package.
 
+[![GitHub release](https://img.shields.io/github/v/release/zcj-dev/dsh-open-source)](https://github.com/zcj-dev/dsh-open-source/releases)
 ![node](https://img.shields.io/badge/node-18%2B-brightgreen?style=flat-square)
 ![ci](https://github.com/zcj-dev/dsh-open-source/actions/workflows/ci.yml/badge.svg)
 ![secret-scan](https://github.com/zcj-dev/dsh-open-source/actions/workflows/secret-scan.yml/badge.svg)
